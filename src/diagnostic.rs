@@ -159,7 +159,7 @@ define_rules! {
         "`//` comment needs a space after the slashes",
         |cfg| l011_comment_style::CommentStyle { max_line_length: cfg.max_line_length },
     /// L012 — unused-local
-    L012 => "unused-local", "warning", false, false,
+    L012 => "unused-local", "error", false, false,
         "local binding is never used",
         |cfg| l012_unused_local::UnusedLocal,
     /// L014 — expand-undefined-variable (L013 is reserved for the DBC-range rule)

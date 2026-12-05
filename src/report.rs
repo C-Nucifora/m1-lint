@@ -60,8 +60,8 @@ fn esc(s: &str, out: &mut String) {
     out.push('"');
 }
 
-/// One file's portion of the JSON document. Line/column are 0-based bytes
-/// (matching `m1_core::Position`; m1-lsp does UTF-16 conversion).
+/// Line and column are 0-based; columns count Unicode scalar values, matching
+/// `m1_core::Position`. Byte ranges refer to the decoded UTF-8 source.
 pub fn render_json(files: &[(String, RunResult)]) -> String {
     let mut errors = 0usize;
     let mut warnings = 0usize;
@@ -242,6 +242,7 @@ pub fn render_sarif(files: &[(String, RunResult)]) -> String {
         "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
         "version": "2.1.0",
         "runs": [{
+            "columnKind": "unicodeCodePoints",
             "tool": {"driver": {
                 "name": "m1-lint",
                 "version": env!("CARGO_PKG_VERSION"),
@@ -295,7 +296,7 @@ pub fn explain(code: crate::diagnostic::LintCode) -> &'static str {
             "L011 comment-style\n\n`//` line comments need a space after the slashes (`// note`, not `//note`),\nmatching the manual's examples. Bare `//`, `///` doc and `////` rules are\nexempt. --fix inserts the space."
         }
         L012 => {
-            "L012 unused-local\n\nA `local` whose name never appears again in the file. Either dead code or a\ntypo in the use site. Conservative: any textual reuse counts as a use."
+            "L012 unused-local\n\nM1 Build Error 1350: a local has no matching use. Inside an expand block,\na use must occur in that block. Expanded identifiers count as possible uses."
         }
         L014 => {
             "L014 expand-undefined-variable\n\nA `$(VAR)` interpolation with no enclosing `expand (VAR = ...)` binding —\nthe expansion would fail at build time. Catches renamed-but-not-updated\ncounters."
