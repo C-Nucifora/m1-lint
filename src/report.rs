@@ -296,7 +296,7 @@ pub fn explain(code: crate::diagnostic::LintCode) -> &'static str {
             "L011 comment-style\n\n`//` line comments need a space after the slashes (`// note`, not `//note`),\nmatching the manual's examples. Bare `//`, `///` doc and `////` rules are\nexempt. --fix inserts the space."
         }
         L012 => {
-            "L012 unused-local\n\nA `local` whose name never appears again in the file. Either dead code or a\ntypo in the use site. Conservative: any textual reuse counts as a use."
+            "L012 unused-local\n\nM1 Build Error 1350: a local has no matching use. Inside an expand block,\na use must occur in that block. Expanded identifiers count as possible uses."
         }
         L014 => {
             "L014 expand-undefined-variable\n\nA `$(VAR)` interpolation with no enclosing `expand (VAR = ...)` binding —\nthe expansion would fail at build time. Catches renamed-but-not-updated\ncounters."

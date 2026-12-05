@@ -91,7 +91,7 @@ Indentation does not match the configured style. Severity: warning.
 
 ### unused-local (L012)
 
-Local binding is never used. Severity: warning.
+Local binding is never used (M1 Build Error 1350). Severity: error.
 
 ### expand-undefined-variable (L014)
 
