@@ -46,10 +46,9 @@ impl Rule for ExpandUndefinedVariable {
                     undefined_message(var),
                 ));
             }
-            // A `$(VAR)` folded into a multi-word identifier segment, e.g. the
-            // channel name `Cell $(SEG) Voltage` — one identifier token, so the
-            // interpolation is not its own node. This is the silent-rename case.
-            Kind::Identifier => {
+            // Both `Cell $(SEG) Voltage` and digit-led `10$(SEG)` fold the
+            // interpolation into the surrounding token.
+            Kind::Identifier | Kind::Number => {
                 let text = node.text();
                 let base = node.byte_range().start;
                 for (start_off, end_off, name) in folded_interpolations(text) {
@@ -161,6 +160,24 @@ mod tests {
         // Nested: the inner body still sees the outer SEG binding.
         let src = "expand (SEG = 1 to 6) {\n  expand (NODE = 1 to 3) {\n    x = $(SEG) + $(NODE);\n  }\n}\n";
         assert_eq!(l014_count(src), 0);
+    }
+
+    #[test]
+    fn checks_digit_led_templates_at_the_interpolation_span() {
+        let source = "expand (NODE = 1 to 2) {\n  Out = 10$(NODE) + 20$(MISSING);\n}\n";
+        let result = Runner::new(Registry::default()).run_source(source);
+        assert!(result.syntax_errors.is_empty());
+        let mut findings = result
+            .diagnostics
+            .iter()
+            .filter(|d| d.code == LintCode::L014);
+        let finding = findings.next().unwrap();
+        assert_eq!(&source[finding.inner.byte_range.clone()], "$(MISSING)");
+        assert_eq!(
+            finding.inner.range.start,
+            m1_core::byte_to_position(source, source.find("$(MISSING)").unwrap())
+        );
+        assert!(findings.next().is_none());
     }
 
     #[test]
