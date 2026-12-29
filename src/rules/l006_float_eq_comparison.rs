@@ -24,11 +24,12 @@ fn is_float_literal(node: &Node) -> bool {
         return false;
     }
     let text = node.text();
-    // A hex literal is an integer regardless of which hex digits it contains.
-    if text.starts_with("0x") || text.starts_with("0X") {
+    // In digit-led templates such as 10$(NODE), E belongs to the variable.
+    // Hexadecimal digits can also contain E without indicating an exponent.
+    if text.contains("$(") || text.starts_with("0x") || text.starts_with("0X") {
         return false;
     }
-    text.contains('.') || text.to_ascii_lowercase().contains('e')
+    text.contains(['.', 'e', 'E'])
 }
 
 /// Parentheses and numeric negation preserve the operand's numeric type.
@@ -297,6 +298,19 @@ mod tests {
                 result.diagnostics
             );
         }
+    }
+
+    #[test]
+    fn ignores_exponent_letters_in_digit_led_templates() {
+        for expr in ["10$(NODE)", "(10$(SEG))", "-10$(ENABLED)"] {
+            let source = format!("local value = {expr};\nOut = {expr} eq value;\n");
+            let result = runner().run_source(&source);
+            assert!(result.syntax_errors.is_empty(), "{source}");
+            assert!(result.diagnostics.is_empty(), "{source}");
+        }
+        let result = runner().run_source("Out = 10$(NODE) eq 1.0e2;");
+        assert!(result.syntax_errors.is_empty());
+        assert_eq!(result.diagnostics.len(), 1);
     }
 
     #[test]
